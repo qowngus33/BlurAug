@@ -3,6 +3,8 @@
 **Trajectory-Aware Differentiable Blur Augmentation for Image Deblurring**  
 ICLR 2027 · Korea University
 
+[Paper on OpenReview](https://openreview.net/forum?id=JKleuAE2gx) · [Trajectory comparisons](https://qowngus33.github.io/assets/figures/iclr-4.png) · [Deblurring results](https://qowngus33.github.io/assets/figures/iclr-3.png)
+
 Juhyun Bae<sup>†</sup>, Sejin Park<sup>†</sup>, Seung-Won Jung<sup>*</sup>  
 <sup>†</sup> Equal contribution · <sup>*</sup> Corresponding author
 
@@ -38,6 +40,22 @@ print(blur.shape)  # torch.Size([1, 3, 64, 64])
 
 The horizontal sampling offset runs from −7 to +7 pixels relative to the exposure midpoint. The renderer averages 15 samples and preserves the input size.
 
+### Verify the render
+
+The input line is at column 32. With this constant horizontal speed, the output spreads its intensity equally across columns 25 through 39. Run these checks immediately after the example above:
+
+```python
+assert blur.shape == sharp.shape
+assert flow.shape == (1, 15, 2, 64, 64)
+torch.testing.assert_close(flow[0, :, 0, 32, 32], torch.arange(-7., 8.))
+torch.testing.assert_close(flow[:, :, 1], torch.zeros_like(flow[:, :, 1]))
+torch.testing.assert_close(
+    blur[0, 0, 32, 25:40], torch.full((15,), 1 / 15), atol=1e-6, rtol=0
+)
+```
+
+For your own trajectories, choose an odd sample count `n >= 3` so the middle sample represents the exposure midpoint. The returned flow has shape `[B, n, 2, H, W]` with horizontal and vertical offsets in pixels. The third return value is `None` for global motion alone.
+
 ## Method
 
 | Component | What it does |
@@ -72,9 +90,9 @@ The reference renderer uses trapezoidal integration on [0, 1] with midpoint alig
 
 | Deblurring model | Training data | Download |
 |---|---|---|
-| MIMO-UNet+ with BlurAug | GoPro | |
+| MIMO-UNet+ with BlurAug | GoPro | Pending |
 
-The checkpoint link is pending. If you have compatible deblurring weights, use the official [MIMO-UNet](https://github.com/chosj95/MIMO-UNet) implementation alongside this repository. No motion estimator or Augmentor is needed.
+If you have compatible deblurring weights, use the official [MIMO-UNet](https://github.com/chosj95/MIMO-UNet) implementation alongside this repository. No motion estimator or Augmentor is needed.
 
 ```sh
 git clone https://github.com/chosj95/MIMO-UNet.git ../MIMO-UNet
