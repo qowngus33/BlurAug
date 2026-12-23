@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.DS_Store
+*.pth
+*.pt
+*.pkl
+*.ckpt
+checkpoints/
+MIMO-UNet/
+results/
